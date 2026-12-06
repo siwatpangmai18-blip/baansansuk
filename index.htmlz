@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Send Anonymous Note — Liquid Glass</title>
+  <style>
+    :root {
+      --accent-grad: linear-gradient(135deg, #ff6b6b 0%, #f06595 50%, #845ef7 100%);
+      --glass-surface: rgba(255, 255, 255, 0.42);
+      --glass-highlight: rgba(255, 255, 255, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.65);
+      --glass-shadow: 0 20px 50px rgba(38, 25, 75, 0.12), inset 0 1px 1px rgba(255, 255, 255, 0.85);
+      --text-primary: #18181b;
+      --text-muted: #575366;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "SF Pro Display", "Inter", "Segoe UI", Tahoma, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text-primary);
+      background:
+        radial-gradient(circle at 15% 18%, rgba(255, 122, 162, 0.45), transparent 42%),
+        radial-gradient(circle at 85% 22%, rgba(132, 94, 247, 0.38), transparent 45%),
+        radial-gradient(circle at 50% 88%, rgba(77, 171, 247, 0.35), transparent 48%),
+        linear-gradient(160deg, #fdfbff 0%, #f3efff 55%, #fceef5 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px;
+      overflow-x: hidden;
+    }
+
+    .liquid-orb {
+      position: fixed;
+      border-radius: 999px;
+      filter: blur(55px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .orb-1 {
+      width: 260px;
+      height: 260px;
+      top: 8%;
+      left: 10%;
+      background: rgba(255, 107, 107, 0.28);
+    }
+
+    .orb-2 {
+      width: 300px;
+      height: 300px;
+      bottom: 8%;
+      right: 10%;
+      background: rgba(132, 94, 247, 0.28);
+    }
+
+    .ngl-wrap {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .liquid-card {
+      position: relative;
+      background: var(--glass-surface);
+      backdrop-filter: blur(28px) saturate(185%) contrast(105%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%) contrast(105%);
+      border: 1px solid var(--glass-border);
+      border-radius: 30px;
+      box-shadow: var(--glass-shadow);
+      overflow: hidden;
+    }
+
+    .liquid-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.55) 0%,
+        rgba(255, 255, 255, 0.08) 45%,
+        rgba(255, 255, 255, 0.25) 100%
+      );
+      pointer-events: none;
+    }
+
+    .prompt-header {
+      position: relative;
+      background: var(--accent-grad);
+      padding: 22px 22px 20px;
+      color: #ffffff;
+      text-align: center;
+    }
+
+    .prompt-header::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .pill-tag {
+      position: relative;
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      margin-bottom: 10px;
+    }
+
+    .prompt-header h1 {
+      position: relative;
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .prompt-header p {
+      position: relative;
+      margin: 6px 0 0;
+      font-size: 0.84rem;
+      opacity: 0.92;
+    }
+
+    .card-body {
+      position: relative;
+      padding: 18px 20px 22px;
+    }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      padding: 0 4px;
+    }
+
+    .nick-input {
+      width: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      background: var(--glass-highlight);
+      border-radius: 16px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      color: var(--text-primary);
+      outline: none;
+      margin-bottom: 12px;
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.9);
+    }
+
+    .note-area {
+      width: 100%;
+      min-height: 132px;
+      resize: none;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      background: var(--glass-highlight);
+      border-radius: 22px;
+      padding: 14px 16px;
+      font-size: 0.96rem;
+      line-height: 1.5;
+      color: var(--text-primary);
+      outline: none;
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.95);
+    }
+
+    .note-area::placeholder,
+    .nick-input::placeholder {
+      color: #8b869b;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin: 8px 4px 14px;
+    }
+
+    .send-btn {
+      width: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      background: var(--accent-grad);
+      color: #ffffff;
+      font-size: 0.98rem;
+      font-weight: 700;
+      padding: 13px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(201, 59, 134, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.6);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .send-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .send-btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .send-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .status-banner {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 0.84rem;
+      font-weight: 500;
+      min-height: 20px;
+      color: #6f2dbd;
+    }
+
+    .status-banner.error {
+      color: #c92a2a;
+    }
+
+    .footer-pill {
+      text-align: center;
+      padding: 11px 16px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="liquid-orb orb-1"></div>
+  <div class="liquid-orb orb-2"></div>
+
+  <main class="ngl-wrap">
+    <section class="liquid-card">
+      <div class="prompt-header">
+        <div class="pill-tag">Anonymous Message</div>
+        <h1>ส่งข้อความถึงฉันแบบไม่เปิดเผยตัว</h1>
+        <p>พิมพ์อะไรก็ได้ที่อยากบอก ส่งตรงเข้ากล่องข้อความทันที</p>
+      </div>
+
+      <div class="card-body">
+        <div class="field-label">
+          <span>ชื่อเล่น (ไม่ใส่ก็ได้)</span>
+          <span>Anonymous</span>
+        </div>
+        <input
+          type="text"
+          id="nickInput"
+          class="nick-input"
+          maxlength="24"
+          placeholder="เว้นว่างไว้เพื่อส่งแบบไม่ระบุชื่อ..."
+        />
+
+        <div class="field-label">
+          <span>ข้อความของคุณ</span>
+          <span id="charCount">0 / 500</span>
+        </div>
+        <textarea
+          id="noteInput"
+          class="note-area"
+          maxlength="500"
+          placeholder="เขียนข้อความส่งหาฉันตรงนี้เลย..."
+        ></textarea>
+
+        <div class="meta-row">
+          <span>🔒 ซ่อนตัวตนผู้ส่ง</span>
+          <span>กดส่งเพื่อส่งทันที</span>
+        </div>
+
+        <button id="sendBtn" class="send-btn" type="button">ส่งข้อความ</button>
+        <div id="statusMsg" class="status-banner"></div>
+      </div>
+    </section>
+
+    <div class="liquid-card footer-pill">
+      Liquid Glass Note · ไม่แสดงข้อมูลระบบในหน้าเว็บ
+    </div>
+  </main>
+
+  <script>
+    const WEBHOOK_ENDPOINT = "https://discord.com/api/webhooks/1579231160360374444/aPMvF-7TM3PCebjC6-9_jZqZaY2vu4bmYmdJT82uZgKAlED3ZG8sBHmL_inFTfnlJMNm";
+
+    const nickInput = document.getElementById("nickInput");
+    const noteInput = document.getElementById("noteInput");
+    const charCount = document.getElementById("charCount");
+    const sendBtn = document.getElementById("sendBtn");
+    const statusMsg = document.getElementById("statusMsg");
+
+    noteInput.addEventListener("input", () => {
+      charCount.textContent = `${noteInput.value.length} / 500`;
+    });
+
+    async function sendAnonymousNote() {
+      const text = noteInput.value.trim();
+      const sender = nickInput.value.trim() || "Anonymous";
+
+      if (!text) {
+        statusMsg.className = "status-banner error";
+        statusMsg.textContent = "พิมพ์ข้อความก่อนส่งนะครับ";
+        return;
+      }
+
+      sendBtn.disabled = true;
+      statusMsg.className = "status-banner";
+      statusMsg.textContent = "กำลังส่งข้อความ...";
+
+      const payload = {
+        username: "Anonymous Note",
+        embeds: [
+          {
+            title: "💌 ข้อความใหม่เข้ามา",
+            description: text,
+            color: 0xe64980,
+            fields: [
+              {
+                name: "จาก",
+                value: sender,
+                inline: true
+              }
+            ],
+            timestamp: new Date().toISOString()
+          }
+        ]
+      };
+
+      try {
+        const res = await fetch(WEBHOOK_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          throw new Error("Send failed");
+        }
+
+        noteInput.value = "";
+        charCount.textContent = "0 / 500";
+        statusMsg.className = "status-banner";
+        statusMsg.textContent = "ส่งข้อความเรียบร้อยแล้ว!";
+      } catch (err) {
+        statusMsg.className = "status-banner error";
+        statusMsg.textContent = "ส่งไม่สำเร็จ ลองใหม่อีกครั้งนะครับ";
+      } finally {
+        sendBtn.disabled = false;
+      }
+    }
+
+    sendBtn.addEventListener("click", sendAnonymousNote);
+    noteInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendAnonymousNote();
+      }
+    });
+  </script>
+</body>
+</html>
